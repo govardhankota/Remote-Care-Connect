@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login – Remote Care Connect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-page:#0f172a;
+      --bg-card:#ffffff;
+      --text-main:#111827;
+      --text-muted:#6b7280;
+      --accent:#0ea5e9;
+      --accent-dark:#0369a1;
+      --shadow-soft:0 18px 40px rgba(0,0,0,0.18);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:radial-gradient(circle at top,#1e293b,#020617);
+      font-family:"Inter",sans-serif;
+      color:var(--text-main);
+      padding:16px;
+    }
+    a{text-decoration:none;color:inherit;}
+
+    .page{
+      max-width:1100px;
+      width:100%;
+      background:var(--bg-card);
+      box-shadow:var(--shadow-soft);
+      display:grid;
+      grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+      border-radius:24px;
+      overflow:hidden;
+    }
+
+    .login-main{
+      padding:32px 48px 40px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .login-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:32px;
+    }
+
+    .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:0.04em;}
+    .brand-logo{
+      width:30px;height:30px;border-radius:999px;border:2px solid #111827;
+      display:flex;align-items:center;justify-content:center;font-size:18px;
+    }
+    .brand-text small{display:block;font-size:11px;color:var(--text-muted);}
+
+    .login-header a{font-size:13px;color:var(--text-muted);}
+
+    .login-title{margin-bottom:24px;}
+    .login-title h1{
+      font-family:"Playfair Display",serif;
+      font-size:28px;margin-bottom:6px;
+    }
+    .login-title p{font-size:14px;color:var(--text-muted);}
+
+    form{margin-top:8px;display:flex;flex-direction:column;gap:16px;}
+    label{font-size:13px;font-weight:500;margin-bottom:4px;display:inline-block;}
+
+    .field-group{display:flex;flex-direction:column;}
+    input,select{
+      border-radius:999px;
+      border:1px solid #d1d5db;
+      padding:10px 14px;
+      font-size:14px;
+      outline:none;
+      transition:border-color 0.15s,box-shadow 0.15s;
+    }
+    input:focus,select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(14,165,233,0.25);
+    }
+
+    .actions{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:8px;
+    }
+
+    .btn{
+      border-radius:999px;
+      border:none;
+      padding:10px 16px;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:6px;
+    }
+    .btn-primary{
+      background:var(--accent);
+      color:#fff;
+    }
+    .btn-primary:hover{background:var(--accent-dark);}
+    .btn-ghost{
+      background:#f3f4f6;
+      color:#111827;
+    }
+    .btn-ghost:hover{
+      background:#e5e7eb;
+    }
+
+    .helper-text{
+      font-size:12px;
+      color:var(--text-muted);
+      margin-top:8px;
+    }
+
+    .error-msg{
+      font-size:12px;
+      color:#b91c1c;
+      margin-top:4px;
+      min-height:16px;
+    }
+
+    .success-msg{
+      font-size:12px;
+      color:#166534;
+      margin-top:4px;
+      min-height:16px;
+    }
+
+    .forgot-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:-8px;
+    }
+
+    .link-button{
+      background:none;
+      border:none;
+      padding:0;
+      font-size:12px;
+      color:#0369a1;
+      cursor:pointer;
+      text-decoration:underline;
+    }
+    .link-button:hover{
+      color:#0ea5e9;
+    }
+
+    .reset-card{
+      margin-top:18px;
+      padding:14px 16px;
+      border-radius:16px;
+      background:#f9fafb;
+      border:1px solid #e5e7eb;
+      box-shadow:0 10px 25px rgba(0,0,0,0.06);
+      display:none;
+    }
+    .reset-card h2{
+      font-size:14px;
+      margin-bottom:4px;
+    }
+    .reset-card p{
+      font-size:11px;
+      color:var(--text-muted);
+      margin-bottom:10px;
+    }
+    .reset-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:8px;
+      margin-bottom:10px;
+    }
+    @media(max-width:900px){
+      .reset-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+    }
+    @media(max-width:700px){
+      .reset-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .login-aside{
+      background:linear-gradient(135deg,#0f172a,#020617);
+      color:#e5e7eb;
+      padding:32px 28px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .login-aside h2{
+      font-family:"Playfair Display",serif;
+      font-size:24px;margin:8px 0;
+    }
+    .login-aside p{font-size:13px;color:#cbd5f5;max-width:260px;}
+    .aside-top small{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#64748b;}
+    .aside-image{
+      margin-top:18px;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(148,163,184,0.4);
+    }
+    .aside-image img{
+      width:100%;
+      height:220px;
+      object-fit:cover;
+      display:block;
+    }
+
+    .aside-bottom{
+      font-size:11px;
+      color:#64748b;
+      margin-top:24px;
+    }
+
+    @media (max-width:900px){
+      .page{
+        grid-template-columns:1fr;
+      }
+      .login-aside{
+        display:none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <main class="login-main">
+      <header class="login-header">
+        <div class="brand">
+          <div class="brand-logo">RC</div>
+          <div class="brand-text">
+            <span>Remote Care Connect</span>
+            <small>Virtual Respiratory Monitoring</small>
+          </div>
+        </div>
+        <a href="index.html">← Back to site</a>
+      </header>
+
+      <section>
+        <div class="login-title">
+          <h1>Sign in to RCC</h1>
+          <p>Use your email, password, role, and a unique ID to access the prototype dashboard.</p>
+        </div>
+
+        <form id="loginForm">
+          <div class="field-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" autocomplete="email" required placeholder="you@example.com" />
+          </div>
+
+          <div class="field-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" autocomplete="current-password" required placeholder="••••••••" />
+          </div>
+
+          <div class="forgot-row">
+            <span style="font-size:11px;color:var(--text-muted);">
+              ID is used to match your profile to RCC dataset (doctor_id, patient_id, or admin ID).
+            </span>
+            <button type="button" class="link-button" onclick="toggleResetCard()">Forgot password?</button>
+          </div>
+
+          <div class="field-group">
+            <label for="role">Role</label>
+            <select id="role" required>
+              <option value="">Select your role</option>
+              <option value="provider">Provider (Doctor/Clinician)</option>
+              <option value="patient">Patient</option>
+              <option value="admin">Admin / Program Manager</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="userId">User ID (required for new accounts)</label>
+            <input type="text" id="userId" placeholder="e.g., DOC-001, RC-P001, ADM-001" />
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" onclick="handleLogin(event)">Log In</button>
+            <button type="button" class="btn btn-ghost" onclick="handleSignup(event)">Sign Up</button>
+          </div>
+
+          <div id="errorMsg" class="error-msg"></div>
+          <div id="successMsg" class="success-msg"></div>
+
+          <p class="helper-text">
+            Prototype only – all accounts and passwords are stored locally in this browser using localStorage.
+          </p>
+        </form>
+
+        <!-- RESET PASSWORD CARD -->
+        <div id="resetCard" class="reset-card">
+          <h2>Reset Local Password</h2>
+          <p>
+            Enter the same email, role, and ID you used to sign up, then set a new password.
+            For older accounts without ID, email + role is enough.
+          </p>
+          <div class="reset-grid">
+            <div class="field-group">
+              <label for="resetEmail">Email</label>
+              <input type="email" id="resetEmail" placeholder="you@example.com" />
+            </div>
+            <div class="field-group">
+              <label for="resetRole">Role</label>
+              <select id="resetRole">
+                <option value="">Select role</option>
+                <option value="provider">Provider</option>
+                <option value="patient">Patient</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="resetUserId">User ID (optional for old accounts)</label>
+              <input type="text" id="resetUserId" placeholder="Your RCC ID" />
+            </div>
+            <div class="field-group">
+              <label for="resetPassword">New Password</label>
+              <input type="password" id="resetPassword" placeholder="New password" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:13px;" onclick="handlePasswordReset(event)">
+            Save New Password
+          </button>
+        </div>
+      </section>
+
+      <footer style="margin-top:32px;font-size:11px;color:var(--text-muted);">
+        RCC Graduate Project · Local prototype login only (no real patient data).
+      </footer>
+    </main>
+
+    <aside class="login-aside">
+      <div class="aside-top">
+        <small>Remote Patient Monitoring</small>
+        <h2>Stay Connected to Your Patients</h2>
+        <p>
+          Remote Care Connect provides real-time visibility into patient vitals, risk scores, and alerts to support safe home-based care.
+        </p>
+
+        <div class="aside-image">
+          <img src="banner.png" alt="Remote Care Connect dashboard">
+        </div>
+      </div>
+
+      <div class="aside-bottom">
+        For the production vision, RCC would integrate secure identity management, role-based access control, and embedded analytics.
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function getUsers() {
+      try {
+        const raw = localStorage.getItem("rcc_users");
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error("Error parsing users", e);
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem("rcc_users", JSON.stringify(users));
+    }
+
+    // Seed a default admin account if nothing exists
+    (function seedDefaultAdmin() {
+      const existing = getUsers();
+      if (!existing.length) {
+        existing.push({
+          email: "admin@rcc.local",
+          password: "admin123",
+          role: "admin",
+          userId: "ADM-001"
+        });
+        saveUsers(existing);
+      }
+    })();
+
+    function showError(msg) {
+      document.getElementById("errorMsg").textContent = msg || "";
+    }
+
+    function showSuccess(msg) {
+      document.getElementById("successMsg").textContent = msg || "";
+    }
+
+    function clearMessages() {
+      showError("");
+      showSuccess("");
+    }
+
+    function handleSignup(event) {
+      event.preventDefault();
+      clearMessages();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const role = document.getElementById("role").value;
+      const userId = document.getElementById("userId").value.trim();
+
+      if (!email || !password || !role || !userId) {
+        showError("Please fill in email, password, role, and ID to sign up.");
+        return;
+      }
+
+      const users = getUsers();
+      const existing = users.find(
+        u => u.email.toLowerCase() === email.toLowerCase() && u.role === role
+      );
+
+      if (existing) {
+        showError("An account with this email and role already exists. Please log in instead.");
+        return;
+      }
+
+      users.push({ email, password, role, userId });
+      saveUsers(users);
+      showSuccess("Sign up successful! You can now log in with your credentials.");
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      clearMessages();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const role = document.getElementById("role").value;
+      const userId = document.getElementById("userId").value.trim();
+
+      if (!email || !password || !role) {
+        showError("Please complete email, password, and role to log in.");
+        return;
+      }
+
+      const users = getUsers();
+
+      const user = users.find(u => {
+        if (
+          u.email.toLowerCase() === email.toLowerCase() &&
+          u.password === password &&
+          u.role === role
+        ) {
+          // For new accounts (with userId), also check ID
+          if (u.userId && userId) {
+            return u.userId.toLowerCase() === userId.toLowerCase();
+          }
+          // For legacy accounts (no userId stored), allow login without ID
+          if (!u.userId && !userId) {
+            return true;
+          }
+        }
+        return false;
+      });
+
+      if (!user) {
+        showError("Invalid credentials. Check email, password, role, and ID (if set).");
+        return;
+      }
+
+      // Save session info in localStorage
+      localStorage.setItem("rcc_email", user.email);
+      localStorage.setItem("rcc_role", user.role);
+      localStorage.setItem("rcc_loggedIn", "true");
+      localStorage.setItem("rcc_userId", user.userId || "");
+
+      window.location.href = "dashboard.html";
+    }
+
+    function toggleResetCard() {
+      clearMessages();
+      const card = document.getElementById("resetCard");
+      card.style.display = (card.style.display === "none" || card.style.display === "") ? "block" : "none";
+
+      const email = document.getElementById("email").value.trim();
+      const role = document.getElementById("role").value;
+      const uid = document.getElementById("userId").value.trim();
+
+      if (email) document.getElementById("resetEmail").value = email;
+      if (role) document.getElementById("resetRole").value = role;
+      if (uid) document.getElementById("resetUserId").value = uid;
+    }
+
+    function handlePasswordReset(event) {
+      event.preventDefault();
+      clearMessages();
+
+      const email = document.getElementById("resetEmail").value.trim();
+      const role = document.getElementById("resetRole").value;
+      const resetUserId = document.getElementById("resetUserId").value.trim();
+      const newPass = document.getElementById("resetPassword").value.trim();
+
+      if (!email || !role || !newPass) {
+        showError("Please fill email, role, and new password to reset. ID is optional for older accounts.");
+        return;
+      }
+
+      const users = getUsers();
+      let idx = -1;
+
+      // First try strict match with ID (for new accounts)
+      if (resetUserId) {
+        idx = users.findIndex(
+          u =>
+            u.email.toLowerCase() === email.toLowerCase() &&
+            u.role === role &&
+            (u.userId || "").toLowerCase() === resetUserId.toLowerCase()
+        );
+      }
+
+      // If not found and no ID (or legacy), fallback to email + role only
+      if (idx === -1) {
+        idx = users.findIndex(
+          u =>
+            u.email.toLowerCase() === email.toLowerCase() &&
+            u.role === role &&
+            (!u.userId || !resetUserId)
+        );
+      }
+
+      if (idx === -1) {
+        showError("No account found for that combination of email, role, and ID.");
+        return;
+      }
+
+      users[idx].password = newPass;
+      saveUsers(users);
+      showSuccess("Password updated. You can now log in with your new password.");
+
+      document.getElementById("email").value = email;
+      document.getElementById("role").value = role;
+      document.getElementById("userId").value = resetUserId || "";
+      document.getElementById("password").value = "";
+    }
+  </script>
+</body>
+</html>

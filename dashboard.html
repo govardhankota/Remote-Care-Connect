@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard – Remote Care Connect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Inter", sans-serif;
+      background: #f5f5f5;
+      color: #111;
+    }
+
+    header {
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 14px 20px;
+      display: flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .header-left {
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .logo-badge {
+      width:30px;
+      height:30px;
+      border-radius:999px;
+      border:2px solid #38bdf8;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:600;
+      font-size:16px;
+    }
+
+    .header-subtitle {
+      font-size:12px;
+      color:#9ca3af;
+    }
+
+    .user-info {
+      font-size:12px;
+      text-align:right;
+    }
+
+    .user-info div {
+      margin-bottom:2px;
+    }
+
+    .logout-btn {
+      background:#ef4444;
+      border:none;
+      color:#fff;
+      padding:6px 12px;
+      font-size:12px;
+      border-radius:999px;
+      cursor:pointer;
+      margin-top:4px;
+    }
+
+    .container {
+      max-width:1100px;
+      margin:20px auto 40px;
+      padding:0 16px;
+    }
+
+    h1 {
+      font-size:24px;
+      margin-bottom:4px;
+      font-family:"Playfair Display",serif;
+    }
+
+    h2 {
+      font-size:20px;
+      margin:18px 0 10px;
+      font-family:"Playfair Display",serif;
+    }
+
+    .role-box {
+      font-size:12px;
+      color:#6b7280;
+      margin-bottom:16px;
+    }
+
+    .card {
+      background:#ffffff;
+      border-radius:16px;
+      padding:16px 18px;
+      box-shadow:0 12px 30px rgba(0,0,0,0.06);
+      margin-bottom:16px;
+      border:1px solid #e5e7eb;
+    }
+
+    .card h3 {
+      margin-top:0;
+      margin-bottom:8px;
+      font-size:16px;
+    }
+
+    .metrics-row {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+      gap:16px;
+      margin-top:10px;
+    }
+
+    .metric {
+      font-size:14px;
+    }
+
+    .metric-title {
+      font-size:12px;
+      color:#6b7280;
+      margin-bottom:4px;
+    }
+
+    .metric-value {
+      font-size:18px;
+      font-weight:700;
+    }
+
+    .metric-sub {
+      font-size:12px;
+      color:#6b7280;
+    }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      font-size:13px;
+    }
+
+    thead {
+      background:#f3f4f6;
+    }
+
+    th, td {
+      padding:8px 10px;
+      text-align:left;
+    }
+
+    th {
+      font-weight:600;
+      color:#4b5563;
+      border-bottom:1px solid #e5e7eb;
+    }
+
+    tbody tr:nth-child(even) {
+      background:#f9fafb;
+    }
+
+    tbody tr:hover {
+      background:#e5f2ff;
+    }
+
+    /* Small pill style for severity in patient recent alerts */
+    .severity-pill {
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:600;
+    }
+    .severity-high {
+      background:#fee2e2;
+      color:#b91c1c;
+    }
+    .severity-medium {
+      background:#fef3c7;
+      color:#b45309;
+    }
+    .severity-low {
+      background:#dcfce7;
+      color:#166534;
+    }
+
+    @media (max-width:720px){
+      .card{padding:14px;}
+      table{font-size:12px;}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="header-left">
+      <div class="logo-badge">RC</div>
+      <div>
+        <div>Remote Care Connect</div>
+        <div class="header-subtitle">Virtual Respiratory Monitoring – Prototype Dashboard</div>
+      </div>
+    </div>
+    <div class="user-info">
+      <div>Email: <span id="userEmail"></span></div>
+      <div>Role: <span id="userRole"></span></div>
+      <div>ID: <span id="userIdHeader"></span></div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Welcome, <span id="userEmailHeading"></span></h1>
+    <div class="role-box">
+      This view is personalized using your role and ID from the RemoteCareConnect_merged dataset.
+    </div>
+
+    <!-- PROFILE CARD (all roles) -->
+    <div class="card">
+      <h3>Your RCC Profile</h3>
+      <div class="metrics-row">
+        <div class="metric">
+          <div class="metric-title">Email</div>
+          <div class="metric-value" id="profileEmail">–</div>
+        </div>
+        <div class="metric">
+          <div class="metric-title">Role</div>
+          <div class="metric-value" id="profileRole">–</div>
+          <div class="metric-sub">Determines which dashboard view is shown</div>
+        </div>
+        <div class="metric">
+          <div class="metric-title">User ID</div>
+          <div class="metric-value" id="profileId">–</div>
+          <div class="metric-sub">
+            Providers: maps to <code>doctor_id</code> · Patients: maps to <code>patient_id</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= ADMIN DASHBOARD ============= -->
+    <div id="adminDashboard" style="display:none;">
+      <h2>Admin Overview</h2>
+
+      <div class="card">
+        <h3>Program Scale</h3>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-title">Total Patients</div>
+            <div class="metric-value" id="metricAdminTotalPatients">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Total Providers</div>
+            <div class="metric-value" id="metricAdminTotalProviders">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Monitoring Days (Distinct)</div>
+            <div class="metric-value" id="metricAdminMonitoringDays">–</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Clinical Performance</h3>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-title">30-Day Readmission Rate</div>
+            <div class="metric-value" id="metricAdminReadmitRate">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Average Response Time</div>
+            <div class="metric-value" id="metricAdminAvgResponseTime">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Reading Completion Rate</div>
+            <div class="metric-value" id="metricAdminReadingCompletion">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Device Uptime</div>
+            <div class="metric-value" id="metricAdminUptime">–</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Alert Volume & Severity</h3>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-title">Total Alerts</div>
+            <div class="metric-value" id="metricAdminTotalAlerts">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">High Severity Alerts</div>
+            <div class="metric-value" id="metricAdminHighAlerts">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Medium Alerts</div>
+            <div class="metric-value" id="metricAdminMediumAlerts">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Low Alerts</div>
+            <div class="metric-value" id="metricAdminLowAlerts">–</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= PROVIDER DASHBOARD ============= -->
+    <div id="providerDashboard" style="display:none;">
+      <h2>Provider Overview</h2>
+
+      <div class="card">
+        <h3>Your Panel & Activity</h3>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-title">Your RPM Patients</div>
+            <div class="metric-value" id="metricProviderActivePatients">–</div>
+            <div class="metric-sub">Unique patients where doctor_id matches your ID</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Total Alerts for Your Panel</div>
+            <div class="metric-value" id="metricProviderTotalAlerts">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Avg Response Time (Your Alerts)</div>
+            <div class="metric-value" id="metricProviderAvgResponseTime">–</div>
+          </div>
+          <!-- NEW: specialization + city -->
+          <div class="metric">
+            <div class="metric-title">Your Specialization</div>
+            <div class="metric-value" id="metricProviderSpecialization">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Primary City</div>
+            <div class="metric-value" id="metricProviderCity">–</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Alert Severity – Your Patients</h3>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-title">High Severity Alerts</div>
+            <div class="metric-value" id="metricHighAlerts">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Medium Alerts</div>
+            <div class="metric-value" id="metricMediumAlerts">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Low Alerts</div>
+            <div class="metric-value" id="metricLowAlerts">–</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Quality Metrics – Your Panel</h3>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-title">Reading Completion Rate</div>
+            <div class="metric-value" id="metricReadingCompletionRate">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Average Device Uptime</div>
+            <div class="metric-value" id="metricAvgUptime">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Monitoring Days (Distinct)</div>
+            <div class="metric-value" id="metricProviderMonitoringDays">–</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Your Patient Details</h3>
+        <p style="font-size:13px;color:#4b5563;margin-bottom:6px;">
+          Patients attributed to you in the RCC dataset, with condition mix and quality metrics.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Primary Condition</th>
+              <th>Total Alerts</th>
+              <th>Reading Completion</th>
+              <th>Device Uptime</th>
+            </tr>
+          </thead>
+          <tbody id="providerPatientTableBody">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============= PATIENT DASHBOARD ============= -->
+    <div id="patientDashboard" style="display:none;">
+      <h2>Patient Summary</h2>
+      <div class="card">
+        <h3>Your Monitoring Summary</h3>
+        <p style="font-size:13px;color:#4b5563;margin-bottom:8px;">
+          This view uses your Patient ID to summarize your synthetic RPM data from the dataset.
+        </p>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-title">Patient ID</div>
+            <div class="metric-value" id="metricPatientId">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Patient Name</div>
+            <div class="metric-value" id="metricPatientName">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Primary Condition</div>
+            <div class="metric-value" id="metricPatientCondition">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Monitoring Days</div>
+            <div class="metric-value" id="metricPatientMonitoringDays">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Reading Completion</div>
+            <div class="metric-value" id="metricPatientReadingCompletion">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Device Uptime</div>
+            <div class="metric-value" id="metricPatientUptime">–</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title">Treating Provider</div>
+            <div class="metric-value" id="metricPatientDoctorName">–</div>
+            <div class="metric-sub" id="metricPatientDoctorId"></div>
+          </div>
+        </div>
+        <p id="idWarning" style="font-size:11px;color:#b45309;margin-top:8px;"></p>
+        <p style="font-size:12px;color:#6b7280;margin-top:8px;">
+          In a live system, this page would show your real-time values and your assigned clinician from the EHR.
+        </p>
+      </div>
+
+      <!-- Recent Alerts & Vital Readings -->
+      <div class="card">
+        <h3>Recent Alerts &amp; Vital Readings</h3>
+        <p style="font-size:13px;color:#4b5563;margin-bottom:6px;">
+          Latest readings and alert events from your Remote Care Connect monitoring data.
+        </p>
+        <div style="width:100%;overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Severity</th>
+                <th>SpO₂</th>
+                <th>Resp Rate</th>
+                <th>Heart Rate</th>
+                <th>BP (Sys/Dia)</th>
+                <th>Pain</th>
+                <th>Device</th>
+              </tr>
+            </thead>
+            <tbody id="patientRecentAlertsBody">
+              <!-- rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:11px;color:#6b7280;margin-top:6px;">
+          * Prototype data only – values pulled from <code>RemoteCareConnect_merged.csv</code> for your Patient ID.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // redirect if not logged in
+    if (localStorage.getItem("rcc_loggedIn") !== "true") {
+      window.location.href = "login.html";
+    }
+
+    const email = localStorage.getItem("rcc_email");
+    const role = (localStorage.getItem("rcc_role") || "").toLowerCase();
+    const rawUserId = localStorage.getItem("rcc_userId") || "";
+
+    // normalize IDs so they match dataset patterns
+    function normalizeId(role, id) {
+      let t = (id || "").trim();
+      if (!t) return "";
+
+      if (role === "provider") {
+        if (/^RC-D\d{3}$/i.test(t)) return t;
+        let m = /^DOC-(\d{3})$/i.exec(t);
+        if (m) return "RC-D" + m[1];
+        m = /^D(\d{3})$/i.exec(t);
+        if (m) return "RC-D" + m[1];
+      } else if (role === "patient") {
+        if (/^RC-P\d{3}$/i.test(t)) return t;
+        let m = /^RC-(\d{3})$/i.exec(t);
+        if (m) return "RC-P" + m[1];
+        m = /^(\d{3})$/.exec(t);
+        if (m) return "RC-P" + m[1];
+      }
+      return t;
+    }
+
+    const datasetUserId = normalizeId(role, rawUserId);
+    console.log("Role:", role, "raw ID:", rawUserId, "normalized:", datasetUserId);
+
+    // fill header/profile
+    document.getElementById("userEmail").textContent = email || "Remote Care User";
+    document.getElementById("userEmailHeading").textContent = email || "Remote Care User";
+    document.getElementById("userRole").textContent = role.toUpperCase();
+    document.getElementById("userIdHeader").textContent = datasetUserId || rawUserId || "N/A";
+
+    document.getElementById("profileEmail").textContent = email || "N/A";
+    document.getElementById("profileRole").textContent = role ? role.toUpperCase() : "N/A";
+    document.getElementById("profileId").textContent = datasetUserId || rawUserId || "N/A";
+
+    // show relevant section
+    if (role === "admin") {
+      document.getElementById("adminDashboard").style.display = "block";
+    } else if (role === "provider") {
+      document.getElementById("providerDashboard").style.display = "block";
+    } else if (role === "patient") {
+      document.getElementById("patientDashboard").style.display = "block";
+      if (/^RC-D/i.test(datasetUserId)) {
+        const warn = document.getElementById("idWarning");
+        if (warn) {
+          warn.textContent =
+            "You are logged in as PATIENT but your ID looks like a doctor ID (RC-D***). " +
+            "Use a patient ID like RC-P001 to see your data.";
+        }
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    const doctorNameMap = {
+      "RC-D001": "Dr. Emily Carter",
+      "RC-D002": "Dr. James Patel",
+      "RC-D003": "Dr. Sophia Nguyen",
+      "RC-D004": "Dr. Michael Rodriguez",
+      "RC-D005": "Dr. Olivia Chen"
+    };
+
+    async function loadDatasetMetrics() {
+      try {
+        const resp = await fetch("RemoteCareConnect_merged.csv");
+        const text = await resp.text();
+
+        const lines = text.trim().split("\n");
+        if (lines.length < 2) return;
+
+        const headers = lines[0].split(",");
+        const records = lines.slice(1).map(line => {
+          const cols = line.split(",");
+          const obj = {};
+          headers.forEach((h, i) => obj[h] = cols[i]);
+          return obj;
+        });
+
+        // ===== GLOBAL ADMIN METRICS =====
+        const patientSet = new Set();
+        const doctorSet = new Set();
+        const dateSetGlobal = new Set();
+        let readmitSum = 0, dischSum = 0;
+        let respSumGlobal = 0, respCountGlobal = 0;
+        let compSumGlobal = 0, schedSumGlobal = 0;
+        let upSumGlobal = 0, totSumGlobal = 0;
+
+        let totalHigh = 0, totalMed = 0, totalLow = 0;
+
+        records.forEach(r => {
+          if (r.patient_id) patientSet.add(r.patient_id);
+          if (r.doctor_id) doctorSet.add(r.doctor_id);
+          if (r.date) dateSetGlobal.add(r.date);
+
+          const readmit = Number(r.readmit_30d || 0);
+          const disch = Number(r.discharges || 0);
+          readmitSum += readmit;
+          dischSum += disch;
+
+          const sev = (r.severity || "").trim();
+          if (sev === "High") totalHigh++;
+          else if (sev === "Medium") totalMed++;
+          else if (sev === "Low") totalLow++;
+
+          const respM = Number(r.response_minutes || 0);
+          if (!Number.isNaN(respM) && respM > 0) {
+            respSumGlobal += respM;
+            respCountGlobal++;
+          }
+
+          const comp = Number(r.completed_readings || 0);
+          const sched = Number(r.scheduled_readings || 0);
+          compSumGlobal += comp;
+          schedSumGlobal += sched;
+
+          const up = Number(r.uptime_minutes || 0);
+          const tot = Number(r.total_minutes || 0);
+          upSumGlobal += up;
+          totSumGlobal += tot;
+        });
+
+        const totalPatients = patientSet.size;
+        const totalProviders = doctorSet.size;
+        const monitoringDaysGlobal = dateSetGlobal.size;
+        const readmitRate = dischSum > 0 ? (readmitSum / dischSum) * 100 : 0;
+        const avgRespGlobal = respCountGlobal > 0 ? respSumGlobal / respCountGlobal : 0;
+        const readingCompletionGlobal = schedSumGlobal > 0 ? (compSumGlobal / schedSumGlobal) * 100 : 0;
+        const uptimeRateGlobal = totSumGlobal > 0 ? (upSumGlobal / totSumGlobal) * 100 : 0;
+        const totalAlertsGlobal = totalHigh + totalMed + totalLow;
+
+        // fill admin cards
+        if (role === "admin") {
+          document.getElementById("metricAdminTotalPatients").textContent = totalPatients;
+          document.getElementById("metricAdminTotalProviders").textContent = totalProviders;
+          document.getElementById("metricAdminMonitoringDays").textContent = monitoringDaysGlobal;
+
+          document.getElementById("metricAdminReadmitRate").textContent = readmitRate.toFixed(1) + "%";
+          document.getElementById("metricAdminAvgResponseTime").textContent = avgRespGlobal.toFixed(1) + " min";
+          document.getElementById("metricAdminReadingCompletion").textContent = readingCompletionGlobal.toFixed(1) + "%";
+          document.getElementById("metricAdminUptime").textContent = uptimeRateGlobal.toFixed(1) + "%";
+
+          document.getElementById("metricAdminTotalAlerts").textContent = totalAlertsGlobal;
+          document.getElementById("metricAdminHighAlerts").textContent = totalHigh;
+          document.getElementById("metricAdminMediumAlerts").textContent = totalMed;
+          document.getElementById("metricAdminLowAlerts").textContent = totalLow;
+        }
+
+        // ===== PROVIDER METRICS =====
+        if (role === "provider" && datasetUserId) {
+          const providerRecords = records.filter(
+            r => (r.doctor_id || "").toLowerCase() === datasetUserId.toLowerCase()
+          );
+
+          if (providerRecords.length) {
+            const providerPatientSet = new Set();
+            const dateSet = new Set();
+            let high = 0, med = 0, low = 0;
+            let respSum = 0, respCount = 0;
+            let compSum = 0, schedSum = 0;
+            let upSum = 0, totSum = 0;
+
+            const patientStats = {};
+            const specializationCount = {};
+            const cityCount = {};
+
+            providerRecords.forEach(r => {
+              const pid = (r.patient_id || "").trim();
+              if (pid) providerPatientSet.add(pid);
+              if (r.date) dateSet.add(r.date);
+
+              const sev = (r.severity || "").trim();
+              if (sev === "High") high++;
+              else if (sev === "Medium") med++;
+              else if (sev === "Low") low++;
+
+              const resp = Number(r.response_minutes || 0);
+              if (!Number.isNaN(resp) && resp > 0) {
+                respSum += resp;
+                respCount++;
+              }
+
+              const comp = Number(r.completed_readings || 0);
+              const sched = Number(r.scheduled_readings || 0);
+              const up = Number(r.uptime_minutes || 0);
+              const tot = Number(r.total_minutes || 0);
+              compSum += comp;
+              schedSum += sched;
+              upSum += up;
+              totSum += tot;
+
+              // per-patient stats
+              if (pid) {
+                if (!patientStats[pid]) {
+                  patientStats[pid] = {
+                    alerts:0,
+                    compSum:0,
+                    schedSum:0,
+                    upSum:0,
+                    totSum:0,
+                    conditions:{}
+                  };
+                }
+                const st = patientStats[pid];
+                st.alerts += 1;
+                st.compSum += comp;
+                st.schedSum += sched;
+                st.upSum += up;
+                st.totSum += tot;
+                const cond = (r.primary_condition || "Unknown").trim();
+                st.conditions[cond] = (st.conditions[cond] || 0) + 1;
+              }
+
+              // specialization & city for provider profile
+              const spec = (r.specialization || "").trim();
+              const city = (r.city || "").trim();
+              if (spec) specializationCount[spec] = (specializationCount[spec] || 0) + 1;
+              if (city) cityCount[city] = (cityCount[city] || 0) + 1;
+            });
+
+            const providerPatients = providerPatientSet.size;
+            const totalAlerts = high + med + low;
+            const avgResp = respCount > 0 ? respSum / respCount : 0;
+            const completionRate = schedSum > 0 ? (compSum / schedSum) * 100 : 0;
+            const uptimeRate = totSum > 0 ? (upSum / totSum) * 100 : 0;
+            const monitoringDays = dateSet.size;
+            const pct = v => v.toFixed(1) + "%";
+
+            document.getElementById("metricProviderActivePatients").textContent = providerPatients;
+            document.getElementById("metricProviderTotalAlerts").textContent = totalAlerts;
+            document.getElementById("metricProviderAvgResponseTime").textContent = avgResp.toFixed(1) + " min";
+            document.getElementById("metricHighAlerts").textContent = high;
+            document.getElementById("metricMediumAlerts").textContent = med;
+            document.getElementById("metricLowAlerts").textContent = low;
+            document.getElementById("metricReadingCompletionRate").textContent = pct(completionRate);
+            document.getElementById("metricAvgUptime").textContent = pct(uptimeRate);
+            document.getElementById("metricProviderMonitoringDays").textContent = monitoringDays;
+
+            // set specialization + city (most frequent from records)
+            const topSpec = Object.entries(specializationCount).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Not available";
+            const topCity = Object.entries(cityCount).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Not available";
+
+            document.getElementById("metricProviderSpecialization").textContent = topSpec;
+            document.getElementById("metricProviderCity").textContent = topCity;
+
+            const tbody = document.getElementById("providerPatientTableBody");
+            if (tbody) {
+              tbody.innerHTML = "";
+              Object.entries(patientStats).forEach(([pid, st]) => {
+                const condEntries = Object.entries(st.conditions);
+                let primaryCond = "Unknown";
+                if (condEntries.length) {
+                  primaryCond = condEntries.sort((a,b)=>b[1]-a[1])[0][0];
+                }
+                const compPct = st.schedSum > 0 ? (st.compSum / st.schedSum) * 100 : 0;
+                const upPct = st.totSum > 0 ? (st.upSum / st.totSum) * 100 : 0;
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                  <td>${pid}</td>
+                  <td>${primaryCond}</td>
+                  <td>${st.alerts}</td>
+                  <td>${compPct.toFixed(1)}%</td>
+                  <td>${upPct.toFixed(1)}%</td>
+                `;
+                tbody.appendChild(tr);
+              });
+            }
+          }
+        }
+
+        // ===== PATIENT METRICS =====
+        if (role === "patient" && datasetUserId) {
+          const patientRecords = records.filter(
+            r => (r.patient_id || "").toLowerCase() === datasetUserId.toLowerCase()
+          );
+
+          if (patientRecords.length) {
+            const dateSet = new Set();
+            let pCompSum = 0, pSchedSum = 0, pUpSum = 0, pTotSum = 0;
+            const conditionCount = {};
+            const doctorCount = {};
+
+            patientRecords.forEach(r => {
+              if (r.date) dateSet.add(r.date);
+              const comp = Number(r.completed_readings || 0);
+              const sched = Number(r.scheduled_readings || 0);
+              const up = Number(r.uptime_minutes || 0);
+              const tot = Number(r.total_minutes || 0);
+              pCompSum += comp;
+              pSchedSum += sched;
+              pUpSum += up;
+              pTotSum += tot;
+
+              const cond = (r.primary_condition || "Unknown").trim();
+              conditionCount[cond] = (conditionCount[cond] || 0) + 1;
+
+              const doc = (r.doctor_id || "").trim();
+              if (doc) doctorCount[doc] = (doctorCount[doc] || 0) + 1;
+            });
+
+            const pMonitoringDays = dateSet.size;
+            const pReadComp = pSchedSum > 0 ? (pCompSum / pSchedSum) * 100 : 0;
+            const pUpRate = pTotSum > 0 ? (pUpSum / pTotSum) * 100 : 0;
+            const topCondition = Object.entries(conditionCount).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Unknown";
+            const topDoctorId = Object.entries(doctorCount).sort((a,b)=>b[1]-a[1])[0]?.[0] || "";
+
+            const firstRecord = patientRecords[0] || {};
+            // patient label column from your CSV
+            const patientName = (firstRecord.patient_label || "").trim();
+
+            document.getElementById("metricPatientId").textContent = datasetUserId;
+            document.getElementById("metricPatientCondition").textContent = topCondition;
+            document.getElementById("metricPatientMonitoringDays").textContent = pMonitoringDays;
+            document.getElementById("metricPatientReadingCompletion").textContent = pReadComp.toFixed(1) + "%";
+            document.getElementById("metricPatientUptime").textContent = pUpRate.toFixed(1) + "%";
+            document.getElementById("metricPatientName").textContent =
+              patientName || "Not available in dataset";
+
+            const elDocName = document.getElementById("metricPatientDoctorName");
+            const elDocId = document.getElementById("metricPatientDoctorId");
+
+            if (topDoctorId) {
+              const name = doctorNameMap[topDoctorId] || ("Dr. " + topDoctorId);
+              if (elDocName) elDocName.textContent = name;
+              if (elDocId) elDocId.textContent = "(ID: " + topDoctorId + ")";
+            } else {
+              if (elDocName) elDocName.textContent = "Not available in dataset";
+              if (elDocId) elDocId.textContent = "";
+            }
+
+            // Recent alerts table
+            const tbodyAlerts = document.getElementById("patientRecentAlertsBody");
+            if (tbodyAlerts) {
+              tbodyAlerts.innerHTML = "";
+
+              const sortedAlerts = [...patientRecords].sort((a, b) => {
+                const dA = a.date || "";
+                const tA = a.alert_time || a.time || "00:00";
+                const dB = b.date || "";
+                const tB = b.alert_time || b.time || "00:00";
+                const dtA = new Date(`${dA}T${tA}`);
+                const dtB = new Date(`${dB}T${tB}`);
+                return dtB - dtA;
+              }).slice(0, 10);
+
+              sortedAlerts.forEach(r => {
+                const tr = document.createElement("tr");
+
+                const sevRaw = (r.severity || "").trim();
+                let sevClass = "severity-low";
+                if (sevRaw.toLowerCase() === "high") sevClass = "severity-high";
+                else if (sevRaw.toLowerCase() === "medium") sevClass = "severity-medium";
+
+                const spo2 = r.spo2 || "";
+                const respRate = r.resp_rate || "";
+                const heartRate = r.heart_rate || "";
+                const bpSys = r.bp_sys || "";
+                const bpDia = r.bp_dia || "";
+                const pain = r.pain_score || "";
+                const device = r.device_type || ""; // device column is device_type in your CSV
+
+                tr.innerHTML = `
+                  <td>${r.date || ""}</td>
+                  <td>${r.alert_time || ""}</td>
+                  <td><span class="severity-pill ${sevClass}">${sevRaw || ""}</span></td>
+                  <td>${spo2}</td>
+                  <td>${respRate}</td>
+                  <td>${heartRate}</td>
+                  <td>${bpSys && bpDia ? bpSys + "/" + bpDia : ""}</td>
+                  <td>${pain}</td>
+                  <td>${device}</td>
+                `;
+                tbodyAlerts.appendChild(tr);
+              });
+            }
+          } else {
+            const elPid = document.getElementById("metricPatientId");
+            if (elPid) elPid.textContent = datasetUserId + " (no rows in dataset)";
+          }
+        }
+
+      } catch (err) {
+        console.error("Error loading dataset metrics:", err);
+      }
+    }
+
+    loadDatasetMetrics();
+  </script>
+
+</body>
+</html>

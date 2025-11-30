@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Remote Care Connect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-dark: #333333;
+      --bg-light: #ffffff;
+      --bg-muted: #f3f4f6;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --accent: #111111;
+      --radius-lg: 18px;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background: #f5f5f5;
+      line-height: 1.6;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+      border-radius: var(--radius-lg);
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.08);
+    }
+
+    /* NAVBAR + HERO */
+
+    header {
+      background: var(--bg-dark);
+      color: #f9fafb;
+      padding: 24px 60px 40px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      font-size: 14px;
+    }
+
+    .nav-links a {
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: #f9fafb;
+      transition: width 0.2s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 36px;
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+
+    .hero-text p {
+      font-size: 15px;
+      color: #e5e7eb;
+      margin-bottom: 24px;
+      max-width: 420px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .btn-primary {
+      background: #f9fafb;
+      color: #111827;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #f9fafb;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1px solid #9ca3af;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .hero-tags {
+      display: flex;
+      gap: 40px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #d1d5db;
+    }
+
+    .hero-image img {
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      object-fit: cover;
+      height: 320px;
+      width: 100%;
+    }
+
+    /* GENERIC SECTION STYLES */
+    section {
+      padding: 64px 60px;
+      background: var(--bg-light);
+    }
+
+    section.alt {
+      background: var(--bg-dark);
+      color: #f9fafb;
+    }
+
+    .section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .alt .section-label {
+      color: #d1d5db;
+    }
+
+    .section-title {
+      font-family: "Playfair Display", serif;
+      font-size: 30px;
+      margin-bottom: 18px;
+    }
+
+    .section-body {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 560px;
+    }
+
+    .alt .section-body {
+      color: #e5e7eb;
+    }
+
+    /* ABOUT */
+
+    .two-column {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px;
+      align-items: center;
+    }
+
+    .feature-row {
+      display: flex;
+      justify-content: space-between;
+      max-width: 420px;
+      margin-top: 30px;
+      font-size: 13px;
+    }
+
+    .feature-row div span {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    /* PRODUCTS */
+
+    .products-layout img {
+      box-shadow: var(--shadow-soft);
+      height: 320px;
+      object-fit: cover;
+    }
+
+    /* CAPABILITIES / SOLUTIONS */
+
+    .solutions-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 40px;
+      margin-top: 40px;
+      align-items: center;
+    }
+
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 50px;
+      font-size: 13px;
+    }
+
+    .solutions-grid h4 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .solutions-grid p {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* CONTACT / PARTNERS / FAQ / CTA */
+
+    .stacked-block {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px;
+      margin-bottom: 40px;
+      align-items: center;
+    }
+
+    .stacked-block:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .stacked-block .section-label {
+      margin-bottom: 6px;
+    }
+
+    .stacked-block h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .stacked-block p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 420px;
+    }
+
+    .faq-tag {
+      margin-bottom: 6px;
+    }
+
+    .cta-inner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px;
+      align-items: center;
+    }
+
+    .cta-inner h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 26px;
+      margin-bottom: 14px;
+    }
+
+    .cta-inner p {
+      font-size: 14px;
+      color: #e5e7eb;
+      margin-bottom: 20px;
+      max-width: 420px;
+    }
+
+    /* FOOTER */
+
+    footer {
+      padding: 32px 60px 40px;
+      background: #e5e7eb;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+      gap: 40px;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .footer-logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .footer-col h5 {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #4b5563;
+    }
+
+    .footer-bottom {
+      margin-top: 18px;
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+      header,
+      section,
+      footer {
+        padding: 24px 20px 32px;
+      }
+
+      .hero,
+      .two-column,
+      .solutions-layout,
+      .stacked-block,
+      .cta-inner,
+      .footer-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .nav-links {
+        gap: 18px;
+      }
+
+      .hero-image img,
+      .products-layout img {
+        height: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- HERO / HEADER -->
+    <header id="home">
+      <div class="nav">
+        <div class="brand">
+          <div class="brand-logo">H</div>
+          <span>RemoteCare Connect</span>
+        </div>
+
+        <nav class="nav-links">
+          <a href="#home">Home</a>
+          <a href="#about">About</a>
+          <a href="#products">Products</a>
+          <a href="#contact">Contact</a>
+          <a href="login.html">Login</a>
+        </nav>
+      </div>
+
+      <div class="hero">
+        <div class="hero-text">
+          <h1>Remote Patient<br />Monitoring Platform for<br />Exceptional Care</h1>
+          <p>
+            Revolutionize healthcare with Remote Care Connect – seamless vitals
+            tracking, proactive alerts, and smarter care coordination.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn-primary">Get Started</button>
+            <button class="btn-secondary">Learn More</button>
+          </div>
+
+          <div class="hero-tags">
+            <span>Unlock the Power of Connected Care</span>
+            <span>Improve Outcomes</span>
+          </div>
+        </div>
+
+        <div class="hero-image">
+          <img src="img1.png" alt="Doctor hero image" />
+        </div>
+      </div>
+    </header>
+
+    <!-- ABOUT SECTION -->
+    <section id="about">
+      <div class="two-column">
+        <div>
+          <img
+            src="doctor.png"
+            alt="Clinician using Remote Care Connect"
+          />
+        </div>
+
+        <div>
+          <div class="section-label">About Us</div>
+          <h2 class="section-title">
+            Transforming Remote<br />Patient Monitoring with Remote Care Connect
+          </h2>
+
+          <p class="section-body">
+            At Remote Care Connect, we are dedicated to empowering healthcare
+            providers and enhancing patient experiences through continuous,
+            data-driven monitoring. Our platform bridges the gap between
+            in-clinic visits and everyday living.
+          </p>
+
+          <div class="feature-row">
+            <div>
+              <span>Key Benefits</span>
+              Streamlined workflows, reduced manual tracking, configurable
+              alerts for out-of-range vitals.
+            </div>
+
+            <div>
+              <span>Comprehensive Vitals</span>
+              Heart rate, blood pressure, SpO₂, temperature, and more – all in
+              one unified view.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS SECTION -->
+    <section id="products" class="alt">
+      <div class="two-column products-layout">
+        <div>
+          <div class="section-label">Our Products</div>
+          <h2 class="section-title">Elevate Your Remote<br />Patient Monitoring</h2>
+
+          <p class="section-body">
+            Remote Care Connect offers a comprehensive suite of tools designed
+            to revolutionize remote patient monitoring. Our advanced platform
+            tracks vital signs, surfaces early risk indicators, and strengthens
+            communication.
+          </p>
+
+          <div style="margin-top: 24px">
+            <button
+              class="btn-secondary"
+              style="background: #f9fafb; color: #111827; border: none"
+            >
+              Learn More
+            </button>
+            <button class="btn-secondary" style="margin-left: 10px">
+              Get a Demo
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <img
+            src="man2.png"
+            alt="Monitoring dashboard"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPABILITIES SECTION -->
+    <section>
+      <div style="text-align: center">
+        <div class="section-label">Our Capabilities</div>
+        <h2 class="section-title">
+          Empowering Healthcare Professionals to Deliver
+        </h2>
+
+        <p class="section-body" style="margin: 0 auto">
+          We understand the unique challenges faced by providers in remote
+          monitoring. Our platform centralizes insights, simplifies
+          communication, and supports more informed decisions.
+        </p>
+      </div>
+
+      <div class="solutions-layout">
+        <div>
+          <img src="mac.png" alt="Dark monitoring view" />
+        </div>
+
+        <div class="solutions-grid">
+          <div>
+            <h4>Patient</h4>
+            <p>Centralized view of vitals, alerts, and adherence trends.</p>
+          </div>
+          <div>
+            <h4>Vitals Monitoring</h4>
+            <p>Continuous tracking across heart rate, BP, SpO₂, and more.</p>
+          </div>
+          <div>
+            <h4>Provider Portal</h4>
+            <p>
+              Streamlined workflows, task management, and escalation paths.
+            </p>
+          </div>
+          <div>
+            <h4>Analytics</h4>
+            <p>Actionable insights into risk, engagement, and outcomes.</p>
+          </div>
+          <div>
+            <h4>Telehealth</h4>
+            <p>
+              Secure video visits integrated into the monitoring experience.
+            </p>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <p>
+              Personalized onboarding and support for your care teams.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT + PARTNERS + FAQ -->
+    <section id="contact">
+
+      <!-- CONTACT -->
+      <div class="stacked-block">
+        <div>
+          <img
+            src="trsdoc.png"
+            alt="Remote Care Connect expert"
+          />
+        </div>
+
+        <div>
+          <div class="section-label">Contact Us</div>
+          <h3>
+            Discover How Remote Care Connect Can Transform Your Practice
+          </h3>
+
+          <p>
+            Ready to experience the power of Remote Care Connect? Our team will
+            guide you and help unlock the full potential of remote monitoring.
+          </p>
+
+          <div style="margin-top: 18px">
+            <button class="btn-primary">Schedule a Demo</button>
+            <button class="btn-secondary" style="margin-left: 10px">
+              Contact Us
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARTNERS -->
+      <div class="stacked-block">
+        <div>
+          <div class="section-label">Partnerships</div>
+          <h3>Partnering with Industry Leaders to Deliver</h3>
+
+          <p>
+            We collaborate with leading healthcare organizations and technology
+            providers to ensure a secure, scalable, and compliant deployment.
+          </p>
+
+          <p style="margin-top: 12px">
+            Our Valued Partners: health systems, specialty clinics, and care
+            management teams.
+          </p>
+        </div>
+
+       
+      </div>
+
+      <!-- FAQ -->
+      <div class="stacked-block">
+        <div>
+          <img src="lap.png" alt="FAQ monitoring view" />
+        </div>
+
+        <div>
+          <div class="section-label">FAQs</div>
+          <h3>Answers to Your Remote Patient Monitoring Questions</h3>
+
+          <p>
+            We provide guidance on data security, onboarding timelines, device
+            integration, and day-to-day clinical workflows.
+          </p>
+
+          <div style="margin-top: 18px">
+            <button
+              class="btn-primary"
+              style="background: #111827; color: #f9fafb"
+            >
+              Read FAQs
+            </button>
+            <button class="btn-secondary" style="margin-left: 10px">
+              Contact Us
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="alt">
+      <div class="cta-inner">
+        <div>
+          <div class="section-label">Ready to Get Started?</div>
+
+          <h2>
+            Take the First Step Towards Transforming Your Remote Patient
+            Monitoring
+          </h2>
+
+          <p>
+            Learn how Remote Care Connect can modernize chronic care management,
+            reduce avoidable hospitalizations, and keep patients connected.
+          </p>
+
+          <button class="btn-primary">Schedule a Conversation</button>
+          <button class="btn-secondary" style="margin-left: 10px">
+            Contact Us
+          </button>
+        </div>
+
+        <div>
+          <img src="Screenshot 2025-11-17 115032.png" alt="Clinician final image" />
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <div class="footer-logo-mark">H</div>
+            <span>RemoteCare Connect</span>
+          </div>
+
+          <div class="footer-bottom">
+            © 2025 RemoteCare Connect, Inc. All rights reserved.
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h5>Quick Links</h5>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Explore More</h5>
+          <ul>
+            <li>FAQs</li>
+            <li>Blog</li>
+            <li>Careers</li>
+            <li>Partners</li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Connect with Us</h5>
+          <ul>
+            <li>Facebook</li>
+            <li>Twitter</li>
+            <li>LinkedIn</li>
+            <li>Instagram</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
